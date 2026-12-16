@@ -113,6 +113,7 @@ fun SettingsScreen(all: List<AppEntry>, config: Config, close: () -> Unit) {
         section("Weather city")
         item { CityPicker(config, onPick = { p ->
             set { it.copy(city = p.name, lat = p.lat, lon = p.lon) }
+            weather.clear() // don't show the old city's weather while the new one loads
             weather.refresh(p.lat, p.lon, force = true)
         }) }
 

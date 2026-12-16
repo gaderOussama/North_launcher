@@ -74,6 +74,9 @@ class AppRepo(private val ctx: Context, private val scope: CoroutineScope) {
     private val _all = MutableStateFlow<List<AppEntry>>(emptyList())
     val all: StateFlow<List<AppEntry>> = _all
 
+    private var job: Job? = null
+    private var generation = 0
+
     init {
         la.registerCallback(object : LauncherApps.Callback() {
             override fun onPackageRemoved(p: String, u: UserHandle) = reload()
@@ -84,16 +87,13 @@ class AppRepo(private val ctx: Context, private val scope: CoroutineScope) {
         })
     }
 
-    private var job: Job? = null
-    private var generation = 0
-
     /** Reload the app list. Bursts of package events collapse into one load; only the newest
      *  load may publish, so a slow older load can't bring back an app that was just removed. */
     @Synchronized fun reload() {
         job?.cancel()
         val gen = ++generation
         job = scope.launch {
-            delay(250)
+            if (gen > 1) delay(250) // debounce package-event bursts, but not the first load
             val list = runCatching { load() }.getOrNull() ?: return@launch
             synchronized(this@AppRepo) { if (gen != generation) return@launch; _all.value = list }
             runCatching { seedFavourites(list) }
@@ -161,14 +161,17 @@ class WeatherRepo(ctx: Context, private val scope: CoroutineScope) {
     fun refresh(lat: Double, lon: Double, force: Boolean = false) {
         val last = _state.value
         if (!force && last != null && System.currentTimeMillis() - last.fetchedAt < 30 * 60_000) return
-        wanted = lat to lon
+        synchronized(this) { wanted = lat to lon }
         scope.launch(Dispatchers.IO) {
             val o = getJson("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code,is_day")
                 ?.optJSONObject("current") ?: return@launch
             val w = Weather(o.optDouble("temperature_2m"), o.optInt("weather_code", -1), o.optInt("is_day", 1) == 1, System.currentTimeMillis())
-            if (w.tempC.isNaN() || wanted != (lat to lon)) return@launch
-            sp.edit().putFloat("t", w.tempC.toFloat()).putInt("c", w.code).putBoolean("d", w.isDay).putLong("at", w.fetchedAt).apply()
-            _state.value = w
+            if (w.tempC.isNaN()) return@launch
+            synchronized(this@WeatherRepo) {
+                if (wanted != (lat to lon)) return@launch // the user picked another city meanwhile
+                sp.edit().putFloat("t", w.tempC.toFloat()).putInt("c", w.code).putBoolean("d", w.isDay).putLong("at", w.fetchedAt).apply()
+                _state.value = w
+            }
         }
     }
 
