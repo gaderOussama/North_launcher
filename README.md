@@ -11,7 +11,7 @@ A calm, monochrome home screen for Android. A big monospace clock, a short list 
 
 ## Why I made it
 
-I turned my Redmi 10 into a quieter phone. I removed the feeds and the stores I kept opening on autopilot, set up a DNS blocklist, and looked for a home screen to match.
+I turned my phone into a quieter one. I removed the feeds and the stores I kept opening on autopilot, set up a DNS blocklist, and looked for a home screen to match.
 
 Niagara Launcher came closest: a vertical list instead of a grid of icons, and an alphabet you slide along. I still wanted things it doesn't give me:
 
