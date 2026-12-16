@@ -99,6 +99,17 @@ fun weatherText(code: Int): String = when (code) {
     else -> "—"
 }
 
+/** Swap [item] with the nearest entry in direction [delta] that is in [visible], skipping the rest.
+ *  Keeps entries that are temporarily absent (paused work profile, unmounted SD card). */
+fun <T> List<T>.moveAmong(item: T, delta: Int, visible: Set<T>): List<T> {
+    val i = indexOf(item)
+    if (i < 0) return this
+    var j = i + delta
+    while (j in indices && this[j] !in visible) j += delta
+    if (j !in indices) return this
+    return toMutableList().apply { this[i] = this[j]; this[j] = item }
+}
+
 /** Move [item] one step up (-1) or down (+1); no-op at the ends or if absent. */
 fun <T> List<T>.move(item: T, delta: Int): List<T> {
     val i = indexOf(item); val j = i + delta

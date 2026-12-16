@@ -52,7 +52,7 @@ import dev.north.launcher.AppEntry
 import dev.north.launcher.Config
 import dev.north.launcher.NotifStore
 import dev.north.launcher.lettersFor
-import dev.north.launcher.move
+import dev.north.launcher.moveAmong
 import dev.north.launcher.north
 import dev.north.launcher.weatherText
 import java.text.SimpleDateFormat
@@ -68,7 +68,7 @@ fun Home(apps: List<AppEntry>, config: Config, openDrawer: () -> Unit, openSetti
     val repo = ctx.north.apps
     val store = ctx.north.config
     val notifs by NotifStore.latest.collectAsStateWithLifecycle()
-    val favs = remember(apps, config.favourites) { config.favourites.mapNotNull { k -> apps.firstOrNull { it.key == k } } }
+    val favs = remember(apps, config.favourites) { config.favourites.mapNotNull { k -> apps.firstOrNull { it.key == k } }.take(MAX_FAVOURITES) }
     val letters = remember(apps) { lettersFor(apps.map { it.label }) }
     var letter by remember { mutableStateOf<String?>(null) }
 
@@ -101,8 +101,8 @@ fun Home(apps: List<AppEntry>, config: Config, openDrawer: () -> Unit, openSetti
                         app = app,
                         preview = if (config.notifPreviews) notifs[app.pkg] else null,
                         actions = listOf(
-                            MenuAction("Move up") { store.update { it.copy(favourites = favs.map { f -> f.key }.move(app.key, -1)) } },
-                            MenuAction("Move down") { store.update { it.copy(favourites = favs.map { f -> f.key }.move(app.key, +1)) } },
+                            MenuAction("Move up") { store.update { it.copy(favourites = it.favourites.moveAmong(app.key, -1, favs.map { f -> f.key }.toSet())) } },
+                            MenuAction("Move down") { store.update { it.copy(favourites = it.favourites.moveAmong(app.key, +1, favs.map { f -> f.key }.toSet())) } },
                             MenuAction("Unpin") { store.update { it.copy(favourites = it.favourites - app.key) } },
                             MenuAction("App info") { repo.appInfo(app) },
                         ),

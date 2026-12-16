@@ -43,6 +43,14 @@ class LogicTest {
     }
 
     // Favourites reorder from the long-press menu
+    // Review round 2: reordering must not drop favourites that are temporarily not installed.
+    @Test fun moveAmong_skipsHiddenAndKeepsThem() {
+        val visible = setOf("a", "c", "d")
+        assertEquals(listOf("c", "x", "a", "d"), listOf("a", "x", "c", "d").moveAmong("a", +1, visible))
+        assertEquals(listOf("c", "x", "a", "d"), listOf("a", "x", "c", "d").moveAmong("c", -1, visible))
+        assertEquals(listOf("a", "x", "c", "d"), listOf("a", "x", "c", "d").moveAmong("d", +1, visible))
+    }
+
     @Test fun move_swapsWithinBounds() {
         assertEquals(listOf("b", "a", "c"), listOf("a", "b", "c").move("a", +1))
         assertEquals(listOf("a", "c", "b"), listOf("a", "b", "c").move("c", -1))
