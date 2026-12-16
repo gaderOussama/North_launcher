@@ -115,3 +115,7 @@ North collects nothing. Your settings stay in the app's private storage.
 - Fonts, all under the [SIL Open Font License 1.1](licenses/): IBM Plex Mono (IBM), JetBrains Mono (JetBrains), Space Mono (Colophon), Geist and Geist Mono (Vercel), Inter (Rasmus Andersson).
 - Weather data from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 - Inspired by [Niagara Launcher](https://niagaralauncher.app/).
+
+## License
+
+The code is under the [MIT License](LICENSE). The bundled fonts keep their own [SIL Open Font License](licenses/).
